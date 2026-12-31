@@ -120,12 +120,14 @@ let pending=false
 function step(m){
  if(pending||!document.body.dataset.ready)return
  if(mode<0||!legal(id,h,m))return
+ clearFx()
+ if(moving())cue={m,i:id,old:board(id,h).cells,first:!db.score[id],points:balance(db)}
  h.push(m)
  const i=id,reward=dirty?10:12
  if(board(i,h).win){pending=true;return update(s=>{s.score[i]=s.paid.includes(i)?s.score[i]||-1:Math.max(s.score[i],reward)}).finally(()=>{pending=false})}
  draw()
 }
-function start(i){id=i;h=[];dirty=false;show=false;draw()}
+function start(i){clearFx();id=i;h=[];dirty=false;show=false;draw()}
 function btn(parent,label,fn,active=false){
  let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.setAttribute('aria-current',String(active));$(parent).append(b);return b
 }
@@ -137,6 +139,7 @@ function tiles(el,cells){
 }
 function label(m){return m.length===1?m:('LR'.includes(m[0])?'Row '+(+m[1]+1):'Col '+'ABC'[m[1]])+({L:' ←',R:' →',U:' ↑',D:' ↓'})[m[0]]}
 function draw(){
+ const effect=cue;clearFx()
  const focus=document.activeElement,group=focus&&focus.parentElement,idx=group?Array.from(group.children).indexOf(focus):-1
  $('points').textContent=balance(db)+' pts'
  if(mode<0){
@@ -144,7 +147,7 @@ function draw(){
  let n=db.score.filter(Boolean).length
  $('count').textContent=n===15?'🌈 All fifteen flowers are in bloom!':n+' / 15 flowers in bloom'
  $('flowers').innerHTML=db.score.map((v,j)=>'<g transform="translate('+(38+j*59)+' '+(174+13*Math.sin(j*3))+')"><path d="M0 20V-12M0 10Q-17 10-16-3Q0-2 0 10" fill="#9fcd94" stroke="#9fcd94" stroke-width="3"/>'+(v?'<g class="petals" transform="translate(0 -14)" fill="'+['#adf5ff','#e6cbff','#ffbd85'][Math.floor(j/5)]+'">'+[0,72,144,216,288].map(a=>'<ellipse cy="-10" rx="8" ry="11" transform="rotate('+a+')"/>').join('')+'<circle r="6" fill="#ffe077"/></g>':'<ellipse cy="-11" rx="6" ry="9" fill="#bae1ac"/>')+'</g>').join('')
- return
+ gardenBloom();return
  }
  const b=board(id,h),paid=db.paid.includes(id)
  document.querySelector('h2').textContent=titles[mode]
@@ -161,11 +164,12 @@ function draw(){
  $('help').textContent=paid?'View solution':'Solution · 50 pts'
  $('hint').textContent=show&&paid?'From start · '+answers[id].map(label).join(' → ')+' · No new points.':''
  if(group&&['levels','controls','moves'].includes(group.id)){const el=group.children[idx];if(el&&!el.disabled)el.focus({preventScroll:true});else $(b.win?'next':'undo').focus({preventScroll:true})}
- if(persistent)try{sessionStorage.setItem(key+mode,JSON.stringify({id,h,dirty,epoch:db.epoch}))}catch(e){}
+ if(effect)present(effect,b)
+ if(!priming&&persistent)try{sessionStorage.setItem(key+mode,JSON.stringify({id,h,dirty,epoch:db.epoch}))}catch(e){}
 }
 if($('game')){
-$('undo').onclick=()=>{dirty=true;h.pop();draw()}
-$('restart').onclick=()=>{dirty=true;h=[];draw()}
+$('undo').onclick=()=>{clearFx();dirty=true;h.pop();draw()}
+$('restart').onclick=()=>{clearFx();dirty=true;h=[];draw()}
 $('next').onclick=()=>{if(id%5===4)location.href='../';else start(id+1)}
 $('help').onclick=()=>{
  const i=id
@@ -176,8 +180,8 @@ $('help').onclick=()=>{
  }
 }
 }
-$('reset').onclick=()=>{if(confirm('Erase all web flowers, solutions and points?')){h=[];dirty=show=false;update(s=>Object.assign(s,fresh(),{epoch:s.epoch+1}))}}
-function route(){
+$('reset').onclick=()=>{if(confirm('Erase all web flowers, solutions and points?')){clearFx();try{sessionStorage.removeItem(key+'.bloom')}catch(e){}h=[];dirty=show=false;update(s=>Object.assign(s,fresh(),{epoch:s.epoch+1}))}}
+function route(){clearFx();
  mode=names.indexOf(document.body.dataset.mode);h=[];dirty=show=false;id=mode*5
  if(mode>=0&&persistent)try{
  let r=JSON.parse(sessionStorage.getItem(key+mode))
@@ -200,11 +204,116 @@ $('board').onpointerup=e=>{
  origin=null
 }
 }
-function motion(off){$('motion').setAttribute('aria-pressed',String(!off));$('motion').setAttribute('aria-label','Decorative motion');document.body.classList.toggle('still',off);$('motion').textContent=off?'Motion off':'Motion on'}
+function motion(off){clearFx();$('motion').setAttribute('aria-pressed',String(!off));$('motion').setAttribute('aria-label','Decorative motion');document.body.classList.toggle('still',off);$('motion').textContent=off?'Motion off':'Motion on'}
+// Presentation only. The board and reward store never wait for an animation.
+let cue=null,animations=[],visible=true
+const surface=$('board')||document.querySelector('main')
+const moving=()=>visible&&!document.hidden&&!document.body.classList.contains('still')&&!!Element.prototype.animate
+function clearFx(){
+ cue=null
+ for(const a of animations)a.cancel()
+ animations=[]
+ document.querySelectorAll('.weather').forEach(el=>el.remove())
+ $('board')?.classList.remove('playing')
+}
+function animate(el,frames,ms,delay=0){
+ const a=el.animate(frames,{duration:ms,delay,fill:'both',easing:'ease-in-out'})
+ animations.push(a)
+ a.onfinish=()=>{if(!el.closest('.weather')){a.cancel();animations=animations.filter(x=>x!==a)}}
+ return a
+}
+function present(c,b){
+ if(!moving()||!c||c.i!==id)return
+ const root=$('board'),tiles=[...root.children],n=mode===2?5:3
+ const box=root.getBoundingClientRect(),size=tiles[0].getBoundingClientRect().width
+ const pitch=(box.width-size)/(n-1)
+ const layer=document.createElement('div')
+ layer.className='weather';layer.setAttribute('aria-hidden','true')
+ const pos=i=>[i%n*pitch,Math.floor(i/n)*pitch]
+ const xy=(x,y)=>'translate('+x+'px,'+y+'px)'
+ function piece(i,v){
+  const t=document.createElement('span'),[x,y]=pos(i)
+  t.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px'
+  t.dataset.w=String(v==='1'||v==='●');t.textContent=v==='1'?'●':v==='0'?'':v
+  layer.append(t);return t
+ }
+ const {old,m}=c
+ let duration=440
+ const pieces=old.map((v,i)=>piece(i,v))
+ root.append(layer);root.classList.add('playing')
+ if(mode===2){
+  const from=old.indexOf('●'),to=b.cells.indexOf('●'),[x,y]=pos(from),[u,v]=pos(to)
+  const distance=Math.max(Math.abs(x-u),Math.abs(y-v))
+  duration=260+Math.round(distance/pitch)*70
+  pieces[from].textContent='';pieces[from].dataset.w='false'
+  const bead=piece(from,'●');bead.className='bead'
+  animate(bead,[{transform:xy(0,0)},{transform:xy(u-x,v-y)+' scale(1.12,.88)',offset:.84},{transform:xy(u-x,v-y)}],duration)
+  old.forEach((z,i)=>{
+   if(z!=='✿'||b.cells[i]==='✿')return
+   const [a,d]=pos(i),t=duration*.78*Math.hypot(a-x,d-y)/distance
+   animate(pieces[i],[{opacity:1},{opacity:0,transform:'scale(1.4)'}],100,t-60)
+   if(i!==to)animate(piece(i,'✓'),[{opacity:0},{opacity:1}],90,t)
+  })
+ }else if(m.length===2){
+  const row='LR'.includes(m[0]),sign='LU'.includes(m[0])?-1:1
+  const hop=k=>xy(row?k*pitch:0,row?0:k*pitch)
+  for(let j=0;j<3;j++){
+   const i=row?3*m[1]+j:3*j+Number(m[1])
+   animate(pieces[i],[{transform:hop(0)},{transform:hop(sign)}],duration)
+   if(j+sign<0||j+sign>2)animate(piece(i,old[i]),[{transform:hop(-3*sign)},{transform:hop(-2*sign)}],duration)
+  }
+ }else{
+  const col='ABC'.indexOf(m),hit=old.findIndex((z,i)=>i%3===col&&z==='1'),last=hit<0?col+6:hit
+  const fall=170+Math.floor(last/3)*100
+  duration=fall+(hit<0?75:235)
+  const drop=piece(col,'');drop.className='rain-bead'
+  const side=hit<0?0:(col===2?-2:1)*pitch
+  const top=pos(last)[1]
+  const frames=[{transform:xy(0,-size),opacity:0},{opacity:1,offset:.15},{transform:xy(0,top),opacity:1,offset:fall/duration},{transform:xy(side,top)+' scale(.4)',opacity:0}]
+  animate(drop,frames,duration)
+  old.forEach((v,i)=>{
+   if(v===b.cells[i])return
+   const delay=i===hit?fall-40:i%3===col?95+100*Math.floor(i/3):duration-105
+   animate(piece(i,b.cells[i]),[{opacity:0,transform:'scale(.68)'},{opacity:1,transform:'scale(1)'}],100,delay)
+  })
+ }
+ // Hold the old presentation until the last frame, then reveal the real board.
+ const localAnimations=new Set(animations)
+ const lifetime=animate(layer,[{opacity:1},{opacity:1}],duration)
+ localAnimations.add(lifetime)
+ lifetime.onfinish=()=>{if(layer.isConnected){for(const anim of layer.getAnimations({subtree:true}))anim.cancel();layer.remove();root.classList.remove('playing')}lifetime.cancel();animations=animations.filter(x=>!localAnimations.has(x))}
+ if(b.win){
+  animate($('status'),[{transform:'scale(1)'},{transform:'scale(1.08)',color:'#86530a'},{transform:'scale(1)'}],320,duration)
+  if(c.first&&db.score[id])try{sessionStorage.setItem(key+'.bloom',id)}catch(e){}
+  if(c.points!==balance(db))animate($('points'),[{transform:'translateY(0)'},{transform:'translateY(-5px)'},{transform:'translateY(0)'}],320,duration)
+ }
+}
+function gardenBloom(){
+ let flower
+ try{flower=sessionStorage.getItem(key+'.bloom');sessionStorage.removeItem(key+'.bloom')}catch(e){}
+ Array.from($('flowers').children).forEach((g,i)=>{
+  g.id='flower-'+i
+  if(moving()&&String(i)===flower&&db.score[i])animate(g.querySelector('.petals'),[{opacity:0,transform:'translateY(0px) scale(.2)'},{opacity:1,transform:'translateY(-14px) scale(1.2)',offset:.8},{transform:'translateY(-14px) scale(1)'}],680)
+ })
+}
+function watch(){
+ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
+  visible=e.isIntersecting
+  document.body.classList.toggle('away',!visible)
+  if(!visible)clearFx()
+ }).observe(surface)
+ document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('sleep',document.hidden);if(document.hidden)clearFx()})
+ for(const event of ['resize','orientationchange','pagehide'])window.addEventListener(event,clearFx)
+}
+
+watch()
 const preference=matchMedia('(prefers-reduced-motion: reduce)')
-function applyMotion(){let off=preference.matches;try{off=off||sessionStorage.getItem(key+'.quiet')==='1'}catch(e){}motion(off)}
+function applyMotion(){let off=preference.matches;try{off=off||sessionStorage.getItem(key+'.quiet')==='1'}catch(e){}motion(off);$('motion').disabled=preference.matches;$('motion').title=preference.matches?'Reduced motion is enabled in your device settings.':''}
 applyMotion()
 preference.onchange=applyMotion
-$('motion').onclick=()=>{const off=!document.body.classList.contains('still');motion(off);try{sessionStorage.setItem(key+'.quiet',off?'1':'0')}catch(e){}}
-window.onpointermove=e=>{if(mode<0&&$('flowers')&&!document.body.classList.contains('still'))$('drop').style.transform='translate('+(e.clientX+8)+'px,'+(e.clientY+10)+'px) rotate(45deg)'}
+$('motion').onclick=()=>{if(preference.matches)return;const off=!document.body.classList.contains('still');motion(off);try{sessionStorage.setItem(key+'.quiet',off?'1':'0')}catch(e){}}
+window.onpointermove=e=>{if(mode<0&&$('flowers')&&moving()&&e.pointerType==='mouse')$('drop').style.transform='translate('+(e.clientX+8)+'px,'+(e.clientY+10)+'px) rotate(45deg)'}
+let priming=true
+if($('game')){mode=names.indexOf(document.body.dataset.mode);id=mode*5;draw()}
+priming=false
 boot()
