@@ -290,3 +290,14 @@ header a .brand-drop{display:block;width:.84em;height:1.02em;flex:0 0 auto;margi
 .world .river-flow-spark{--flow-time:2.75s;background-image:radial-gradient(ellipse 24% 11% at 50% 50%,#f4ffebcc 0 55%,transparent 100%);background-size:10% 25%;background-position:17px 9px;animation-delay:-1.15s}
 @keyframes river-downstream{from{transform:translate3d(0,0,0)}to{transform:translate3d(10%,0,0)}}
 .local-away .river-flow,body.still .river-flow{will-change:auto}
+
+/* Temporary New Year garden celebration; DOM exists only Jan 1–2, 2027 IST. */
+#home .world>.ny-greeting{position:absolute;z-index:2;top:clamp(6px,2.2%,14px);left:50%;transform:translateX(-50%);max-width:92%;padding:.24em .7em;border-radius:999px;white-space:nowrap;background:#174d4be8;color:#fff8d8;border:1px solid #ffe5a1;box-shadow:0 2px 9px #164b4355;font-size:clamp(.7rem,2.1vw,1.05rem);font-weight:700;letter-spacing:.025em;line-height:1.4;pointer-events:none}
+#home .world>.ny-show{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.ny-show .ny-drop,.ny-show .ny-ripple{position:absolute;left:var(--ny-x);top:77%;opacity:0;pointer-events:none}
+.ny-show .ny-drop{width:clamp(7px,1.6vw,15px);height:clamp(7px,1.6vw,15px);background:var(--ny-color);border-radius:15% 70% 70% 70%;border:1px solid #fff9;animation:ny-rainfall 1s var(--ny-delay) cubic-bezier(.23,.49,.65,1) both}
+.ny-show .ny-ripple{width:clamp(17px,3.8vw,33px);height:clamp(6px,1.4vw,10px);border:2px solid var(--ny-color);border-radius:50%;background:none;animation:ny-ripple-out .68s calc(var(--ny-delay) + 900ms) ease-out both}
+@keyframes ny-rainfall{0%{transform:translate3d(-4px,-105px,0) rotate(45deg) scale(.8);opacity:0}16%{opacity:.95}88%{opacity:.95}100%{transform:translate3d(-4px,-4px,0) rotate(45deg) scale(.65);opacity:0}}
+@keyframes ny-ripple-out{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}22%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+body.still .ny-show,body.sleep .ny-show,.world.local-away .ny-show{display:none}
+@media(prefers-reduced-motion:reduce){.ny-show{display:none!important}.ny-show *{animation:none!important}}

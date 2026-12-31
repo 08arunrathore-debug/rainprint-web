@@ -33,4 +33,31 @@
 </main>
 
 <noscript>Enable JavaScript to play and save puzzles.</noscript>
-<section style="max-width:620px;margin:30px auto"><h2>Three little games, one growing garden</h2><p>Play five levels in each of three free puzzle games online. Every first clear opens a flower. Start with Classic for pattern matching, try Slide &amp; Rain for spatial reasoning, or plan a path in Rain Run.</p><p>These short brain games have no countdown. Use a phone, tablet or keyboard. You need internet to load the pages, but there’s no app to download.</p></section><footer><a href="./classic/">Classic</a><a href="./slide-and-rain/">Slide & Rain</a><a href="./rain-run/">Rain Run</a><a href="./beta/">Android closed beta</a><a href="./privacy/">Web privacy and points</a><details><summary>Garden settings</summary><button id="reset">Reset garden</button></details></footer><div id="drop"></div><script src="./garden.js"></script></body></html>
+<section style="max-width:620px;margin:30px auto"><h2>Three little games, one growing garden</h2><p>Play five levels in each of three free puzzle games online. Every first clear opens a flower. Start with Classic for pattern matching, try Slide &amp; Rain for spatial reasoning, or plan a path in Rain Run.</p><p>These short brain games have no countdown. Use a phone, tablet or keyboard. You need internet to load the pages, but there’s no app to download.</p></section><footer><a href="./classic/">Classic</a><a href="./slide-and-rain/">Slide & Rain</a><a href="./rain-run/">Rain Run</a><a href="./beta/">Android closed beta</a><a href="./privacy/">Web privacy and points</a><details><summary>Garden settings</summary><button id="reset">Reset garden</button></details></footer><div id="drop"></div><script src="./garden.js"></script>
+<script>
+/* Jan 1–2, 2027 in IST. Keep the garden and game state unchanged. */
+(() => {
+ const start=Date.UTC(2026,11,31,18,30),end=Date.UTC(2027,0,2,18,30);
+ const now=Date.now(),world=document.querySelector('#home .world');
+ if(!world||now<start||now>=end)return;
+ const greeting=document.createElement('div');
+ greeting.className='ny-greeting';greeting.textContent='Happy New Year 2027!';
+ world.append(greeting);
+ const particles=document.createElement('div');
+ particles.className='ny-show';particles.setAttribute('aria-hidden','true');
+ const colors=['#ffe089','#f7a9b8','#91eee5','#cbb5ff','#f8b96e','#87dcff','#fff0ad','#eab5d9'];
+ colors.forEach((color,i)=>{
+  const drop=document.createElement('i'),ripple=document.createElement('i');
+  const left=10+i*11.4+'%',delay=i*135+'ms';
+  for(const el of [drop,ripple]){el.style.setProperty('--ny-x',left);el.style.setProperty('--ny-color',color);el.style.setProperty('--ny-delay',delay)}
+  drop.className='ny-drop';ripple.className='ny-ripple';particles.append(drop,ripple);
+ });
+ world.append(particles);
+ const stop=()=>particles.remove();
+ const close=()=>{greeting.remove();stop();document.removeEventListener('visibilitychange',check)};
+ function check(){if(Date.now()>=end)close();else if(document.hidden)stop()}
+ setTimeout(stop,3400);
+ setTimeout(close,end-now);
+ document.addEventListener('visibilitychange',check);
+})();
+</script></body></html>
