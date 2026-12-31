@@ -20,3 +20,53 @@ header a,summary{display:flex;min-height:44px;align-items:center;justify-content
 #game:not([hidden]){grid-template-columns:47% 53%}#levels{display:flex}#levels button{padding:0;margin:1px}#game #how{font-size:12px;line-height:1.25}#game #board{align-self:start;margin:2px auto}#game #moves button{padding:2px;font-size:11px}#game #moves{grid-column:1/3;grid-row:6;max-width:none}#game #status{grid-column:1/3}#game #target{width:53px}#game #target span{font-size:10px}
 }
 footer{margin:18px auto}footer a,main p a{display:inline-flex;align-items:center;min-height:44px;margin:0 8px;font-weight:600}main:not([id]){max-width:640px;margin:auto}main:not([id]) h1{font-size:clamp(32px,6vw,58px)}#notice{color:#80280e;font-weight:bold}body:not([data-ready]) #game{pointer-events:none}body[data-mode=""] #drop{opacity:.7}body:not([data-mode=""]) #drop{display:none}
+/* Paper tiles and the temporary, input-transparent movement surface */
+#board{position:relative;isolation:isolate}
+#board span,#target span{box-shadow:inset 0 -3px #16494b1c,inset 0 1px #ffffffaa}
+#board span[data-w=true],.petals{animation:none}
+#board span[data-w=true]{background:radial-gradient(at 30% 15%,#3199a8,#10556e)!important}
+#board.playing>span{visibility:hidden}
+.weather{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.weather .bead{border-radius:50%!important}
+#board .rain-bead{background:none;box-shadow:none}
+.rain-bead:after{content:"";width:30%;aspect-ratio:1;border-radius:0 60% 60%;transform:rotate(45deg);background:linear-gradient(135deg,#bcf7ff,#1383ac);box-shadow:0 0 0 2px #fff}
+#home svg>circle{transform-origin:center;transform-box:fill-box;animation:glow 6s ease-in-out infinite alternate;stroke:#ffe8a0;stroke-width:12}
+#home svg>path:first-of-type{animation:hills 14s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes glow{to{transform:scale(1.08);opacity:.84}}
+@keyframes hills{from{transform:scaleX(1.06) translateX(-10px)}to{transform:scaleX(1.06) translateX(10px)}}
+nav em{display:inline-block}
+nav a:is(:hover,:focus-visible) em{animation:preview .65s ease}
+nav a:nth-child(2){--dx:8px;--dy:0px}
+nav a:nth-child(3){--dx:4px;--dy:-5px}
+@keyframes preview{50%{transform:translate(var(--dx,0),var(--dy,5px))}}
+.away *,.sleep *{animation-play-state:paused!important}
+#flowers .petals{transform-origin:center bottom;transform-box:fill-box}
+.weather .bead,.weather .rain-bead{z-index:2}#points{font-variant-numeric:tabular-nums}#count{min-height:1.5em}
+/* Original miniature rain garden scenes. Fixed boxes avoid layout shifts. */
+.sky-rain{animation:sky-rain 3.8s ease-in-out infinite}
+@keyframes sky-rain{0%,100%{transform:translateY(-4px);opacity:0}35%,65%{opacity:.38}85%{transform:translateY(7px);opacity:0}}
+nav a{position:relative;overflow:hidden;min-width:0}
+nav a strong{padding-right:38px}
+.mini{position:absolute;right:14px;top:16px;width:38px;height:30px;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:3px;color:#266c6c}
+.mini i{display:block;width:8px;height:8px;border-radius:3px;background:#fffdf2;box-shadow:0 1px 2px #28564b30}
+.mini-classic i:nth-child(2){background:#2a8ca2}
+.mini-classic b,.mini-run i{position:absolute;background:#248ba2;border-radius:0 60% 60%;width:10px;height:10px;transform:rotate(45deg);top:0}
+.mini-slide i:nth-child(2){background:#8c73af}.mini-run b{font-size:23px;color:#916319;position:absolute;right:0;bottom:0}
+.mini-run i{left:0;top:9px}
+nav a:is(:hover,:focus-visible) .mini-classic b{animation:card-drop .62s ease-in-out}
+nav a:is(:hover,:focus-visible) .mini-slide i{animation:card-shift .5s ease-in-out}
+nav a:is(:hover,:focus-visible) .mini-run i{animation:card-glide .65s ease-out}
+@keyframes card-drop{0%{transform:translateY(-8px) rotate(45deg);opacity:0}65%{transform:translateY(12px) rotate(45deg);opacity:1}100%{transform:translateY(15px) rotate(45deg);opacity:0}}
+@keyframes card-shift{50%{transform:translateX(7px)}}
+@keyframes card-glide{80%{transform:translateX(20px) rotate(45deg)}100%{transform:rotate(45deg)}}
+.secondary-art{display:block;max-width:360px;width:100%;height:auto;margin:14px auto;border-radius:24px}
+.secondary-art .seed-grow{transform-origin:center bottom;transform-box:fill-box;animation:seed-grow .7s ease-out both}
+@keyframes seed-grow{from{transform:scale(.85);opacity:.5}to{transform:scale(1);opacity:1}}
+.seed-rain{animation:sky-rain 3.8s ease-in-out infinite}
+.save-bead{animation:save-bead 1.6s ease-in-out 1 both}
+@keyframes save-bead{from{transform:translateX(0);opacity:0}20%,80%{opacity:1}to{transform:translateX(145px);opacity:0}}
+button:not(:disabled):active{transform:scale(.97)}
+button:not(:disabled){transition:transform .1s ease-out}
+@media(max-width:680px){nav a strong{padding-right:40px}nav .mini{right:14px;top:50%;transform:translateY(-50%)}nav em{margin-right:47px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:not(:disabled):active,nav a:hover{transform:none!important}#drop{display:none!important}}
+body.still button:not(:disabled):active,body.still nav a:hover{transform:none!important}
