@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rainprint.arunlabs.co.in/sitemap.xml
