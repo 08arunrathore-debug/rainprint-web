@@ -280,3 +280,13 @@ body[data-mode="run"] #board .fx-run-drop::after{content:"";position:absolute;wi
 
 /* Complete Rainprint wordmark: an accessible decorative drop, not a half-circle glyph. */
 header a .brand-drop{display:block;width:.84em;height:1.02em;flex:0 0 auto;margin-right:.22em;border-radius:0;overflow:visible}
+
+/* A clipped, composited river surface: continuous downstream water texture.
+   Every moving strip repeats exactly at its loop boundary. */
+.world>.current-layer{animation:none;will-change:auto;overflow:hidden;clip-path:polygon(-2.222% 43.846%, 2.785% 35.192%, 7.583% 29.231%, 12.174% 25.962%, 16.556% 25.385%, 20.729% 27.500%, 24.694% 32.308%, 28.451% 39.808%, 32.000% 50.000%, 35.497% 60.240%, 39.097% 67.885%, 42.802% 72.933%, 46.611% 75.385%, 50.524% 75.240%, 54.542% 72.500%, 58.663% 67.163%, 62.889% 59.231%, 67.247% 51.923%, 71.764% 46.154%, 76.441% 41.923%, 81.278% 39.231%, 86.274% 38.077%, 91.431% 38.462%, 96.747% 40.385%, 102.222% 43.846%, 102.222% 76.154%, 97.500% 69.928%, 92.722% 65.865%, 87.889% 63.966%, 83.000% 64.231%, 78.056% 66.659%, 73.056% 71.250%, 68.000% 78.005%, 62.889% 86.923%, 57.910% 95.457%, 53.250% 101.058%, 48.910% 103.726%, 44.889% 103.462%, 41.188% 100.264%, 37.806% 94.135%, 34.743% 85.072%, 32.000% 73.077%, 28.451% 64.159%, 24.694% 58.173%, 20.729% 55.120%, 16.556% 55.000%, 12.174% 57.812%, 7.583% 63.558%, 2.785% 72.236%, -2.222% 83.846%)}
+.world .river-flow{display:block;position:absolute;inset:0 -12%;background-repeat:repeat;will-change:transform;animation:river-downstream var(--flow-time) linear infinite}
+.world .river-flow-deep{--flow-time:2.1s;background-image:radial-gradient(ellipse 38% 13% at 50% 50%,#247c8b99 0 52%,transparent 100%);background-size:10% 33.3333%;animation-delay:-.65s}
+.world .river-flow-mid{--flow-time:1.55s;background-image:radial-gradient(ellipse 39% 14% at 50% 50%,#eafff6dd 0 58%,transparent 100%);background-size:10% 33.3333%;background-position:0 4px;animation-delay:-.25s}
+.world .river-flow-spark{--flow-time:2.75s;background-image:radial-gradient(ellipse 24% 11% at 50% 50%,#f4ffebcc 0 55%,transparent 100%);background-size:10% 25%;background-position:17px 9px;animation-delay:-1.15s}
+@keyframes river-downstream{from{transform:translate3d(0,0,0)}to{transform:translate3d(10%,0,0)}}
+.local-away .river-flow,body.still .river-flow{will-change:auto}
