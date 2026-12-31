@@ -277,3 +277,6 @@ body[data-mode="run"] #board .run-current{z-index:3;border:0;border-radius:999px
 body[data-mode="run"] #board .fx-run-drop{z-index:6;display:block;background:none!important;border:0;box-shadow:none;will-change:transform}
 body[data-mode="run"] #board .fx-run-drop::before{content:"";position:absolute;inset:5%;border-radius:14% 64% 64% 64%;transform:rotate(45deg);background:radial-gradient(ellipse at 28% 23%,#e4fff9 0 7%,#83e4f0 12%,#279bb7 43%,#12627c 79%);border:1px solid #b7f6f4;box-shadow:0 3px 6px #0e668c80,inset 0 -2px #16557780}
 body[data-mode="run"] #board .fx-run-drop::after{content:"";position:absolute;width:28%;height:12%;left:19%;top:34%;border-radius:50%;background:#fff9;transform:rotate(-42deg)}
+
+/* Complete Rainprint wordmark: an accessible decorative drop, not a half-circle glyph. */
+header a .brand-drop{display:block;width:.84em;height:1.02em;flex:0 0 auto;margin-right:.22em;border-radius:0;overflow:visible}
