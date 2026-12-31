@@ -280,28 +280,53 @@ function present(c,b){
  root.append(layer);root.classList.add('playing')
  if(mode===2){
   const from=old.indexOf('●'),to=b.cells.indexOf('●'),[x,y]=pos(from),[u,v]=pos(to)
-  const distance=Math.max(Math.abs(x-u),Math.abs(y-v))
-  duration=280+Math.round(distance/pitch)*65
-  const trail=document.createElement('span');trail.className='fx-trail';trail.style.cssText='left:'+(Math.min(x,u)+size*.4)+'px;top:'+(Math.min(y,v)+size*.4)+'px;width:'+(Math.abs(x-u)+size*.2)+'px;height:'+(Math.abs(y-v)+size*.2)+'px';layer.append(trail);animate(trail,[{opacity:0},{opacity:.62,offset:.55},{opacity:0}],duration)
+  const dx=u-x,dy=v-y,distance=Math.max(Math.abs(dx),Math.abs(dy)),horizontal=dx!==0
+  const hops=Math.round(distance/pitch),direction=horizontal?Math.sign(dx):Math.sign(dy)
+  duration=460+hops*95
+  const arrive=.80,at=ratio=>duration*(.12+(.68*ratio))
+  // The path is decorative only: derive its extent and flower contacts from the actual solved board.
+  const trail=document.createElement('span');trail.className='fx-trail run-current'
+  const thick=Math.max(5,size*.19)
+  trail.style.cssText='left:'+(Math.min(x,u)+size/2-(horizontal?0:thick/2))+'px;top:'+(Math.min(y,v)+size/2-(horizontal?thick/2:0))+'px;width:'+(horizontal?distance:thick)+'px;height:'+(horizontal?thick:distance)+'px;transform-origin:'+(horizontal?(direction>0?'left center':'right center'):(direction>0?'center top':'center bottom'))
+  layer.append(trail)
+  const scaled=q=>horizontal?'scaleX('+q+')':'scaleY('+q+')'
+  animate(trail,[{transform:scaled(.02),opacity:0},{transform:scaled(.02),opacity:.8,offset:.12},{transform:scaled(1),opacity:.85,offset:arrive},{transform:scaled(1),opacity:0}],duration)
   pieces[from].textContent='';pieces[from].dataset.w='false'
-  const bead=piece(from,'●');bead.className='bead'
-  animate(bead,[{transform:xy(0,0)+' scale(.94,1.05)'},{transform:xy(u-x,v-y)+' scale(1.14,.86)',offset:.8},{transform:xy(u-x,v-y)+' scale(.94,1.08)',offset:.92},{transform:xy(u-x,v-y)}],duration)
-  ring(to,duration-220);splash(to,duration-180)
+  const bead=piece(from,'');bead.className='bead fx-run-drop';bead.style.left=(x+size*.15)+'px';bead.style.top=(y+size*.15)+'px';bead.style.width=size*.7+'px';bead.style.height=size*.7+'px'
+  const stretch=(a,b)=>horizontal?' scale('+a+','+b+')':' scale('+b+','+a+')'
+  animate(bead,[{transform:xy(0,0)+stretch(1,1)},{transform:xy(-dx*.04,-dy*.04)+stretch(.82,1.17),offset:.10},{transform:xy(dx*.34,dy*.34)+stretch(1.13,.89),offset:.35},{transform:xy(dx*.78,dy*.78)+stretch(1.09,.94),offset:.64},{transform:xy(dx,dy)+stretch(.76,1.23),offset:arrive},{transform:xy(dx,dy)+stretch(1.08,.95),offset:.91},{transform:xy(dx,dy)+stretch(1,1)}],duration)
+  ring(to,duration*arrive-25);splash(to,duration*arrive-15)
   old.forEach((z,i)=>{
-   if(z!=='✿'||b.cells[i]==='✿')return
-   const [a,d]=pos(i),t=duration*.78*Math.hypot(a-x,d-y)/distance
-   animate(pieces[i],[{opacity:1},{opacity:0,transform:'scale(1.4)'}],100,t-60)
-   if(i!==to)animate(piece(i,'✓'),[{opacity:0},{opacity:1}],90,t)
-   ring(i,t-80);splash(i,t-55);const fl=piece(i,'✿');fl.className='fx-bloom';animate(fl,[{transform:'scale(.45)',opacity:0},{transform:'scale(1.25)',opacity:1},{transform:'scale(.85)',opacity:0}],200,Math.max(0,t-50))
+   const watered=!c.reverse&&z==='✿'&&b.cells[i]!=='✿'
+   const restored=c.reverse&&z!=='✿'&&b.cells[i]==='✿'
+   if(!watered&&!restored)return
+   const [a,d]=pos(i),t=at(Math.min(1,Math.hypot(a-x,d-y)/Math.max(1,distance)))
+   if(watered){
+    animate(pieces[i],[{opacity:1},{opacity:0,transform:'scale(1.4)'}],135,Math.max(0,t-45))
+    if(i!==to)animate(piece(i,'✓'),[{opacity:0},{opacity:1}],130,t)
+    ring(i,t-30);splash(i,t);const fl=piece(i,'✿');fl.className='fx-bloom';animate(fl,[{transform:'scale(.45)',opacity:0},{transform:'scale(1.45)',opacity:1,offset:.45},{transform:'scale(.9)',opacity:0}],300,Math.max(0,t-35))
+   }else{
+    animate(pieces[i],[{opacity:1},{opacity:0}],140,t)
+    animate(piece(i,'✿'),[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.1)',offset:.72},{opacity:1,transform:'scale(1)'}],210,t)
+   }
   })
+  // Keep the finishing drop, impact rings and opened flower visible before revealing the board.
+  duration+=180
  }else if(m.length===2){
   const row='LR'.includes(m[0]),sign=('LU'.includes(m[0])?-1:1)*(c.reverse?-1:1)
-  stripe(row?3*m[1]:Number(m[1]),row)
-  const hop=k=>xy(row?k*pitch:0,row?0:k*pitch)
+  duration=660
+  const index=row?3*m[1]:Number(m[1]),[sx,sy]=pos(index)
+  const guide=document.createElement('span');guide.className='fx-slide-lane';guide.style.cssText='left:'+(row?0:sx)+'px;top:'+(row?sy:0)+'px;width:'+(row?box.width:size)+'px;height:'+(row?size:box.height)+'px';layer.append(guide)
+  animate(guide,[{opacity:0},{opacity:.8,offset:.20},{opacity:.7,offset:.75},{opacity:0}],duration)
+  function hop(k){return xy(row?k*pitch:0,row?0:k*pitch)}
+  function travel(t,origin,finish){
+   t.classList.add('fx-slide-tile')
+   return animate(t,[{transform:hop(origin)+' scale(1)',offset:0},{transform:hop(origin-sign*.055)+' scale(.95)',offset:.12},{transform:hop(origin+sign*.44)+' scale(.93)',offset:.44},{transform:hop(finish+sign*.055)+' scale(.97)',offset:.80},{transform:hop(finish-sign*.025)+' scale(1.02)',offset:.92},{transform:hop(finish)+' scale(1)',offset:1}],duration)
+  }
   for(let j=0;j<3;j++){
    const i=row?3*m[1]+j:3*j+Number(m[1])
-   animate(pieces[i],[{transform:hop(0)},{transform:hop(sign)+' scale(.97)',offset:.88},{transform:hop(sign)}],duration)
-   if(j+sign<0||j+sign>2)animate(piece(i,old[i]),[{transform:hop(-3*sign)},{transform:hop(-2*sign)}],duration)
+   travel(pieces[i],0,sign)
+   if(j+sign<0||j+sign>2)travel(piece(i,old[i]),-3*sign,-2*sign)
   }
  }else if(c.reverse){
   duration=240

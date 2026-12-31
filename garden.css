@@ -267,3 +267,13 @@ body.still .scene-layer,.local-away .scene-layer{will-change:auto}
 .world>.reed-layer{top:63.3333%;height:27.6667%;bottom:auto}
 .world>.flower-layer{top:60%;height:40%;bottom:auto}
 .world>.back-hills,.world>.mid-hills{will-change:auto}
+
+/* More readable motion on the two non-Classic games. The static layout and the
+   real accessible board are untouched; only these transient overlays change. */
+body[data-mode="slide"] #board .fx-slide-lane{position:absolute;display:block;border-radius:12px;background:#b9eee6;border:2px solid #78b9af;box-shadow:inset 0 0 10px #5c9c9399;z-index:2;pointer-events:none}
+body[data-mode="slide"] #board .fx-slide-tile{z-index:3;box-shadow:inset 0 -4px #174b4938,inset 0 1px #fff,0 4px 8px #124d5166;border:1px solid #83b6b4;will-change:transform}
+body[data-mode="slide"] #board .fx-slide-tile[data-w=true]{border-color:#d2fcf9;box-shadow:inset 0 -4px #123d6380,inset 0 1px #9ef7f399,0 4px 9px #124d5177}
+body[data-mode="run"] #board .run-current{z-index:3;border:0;border-radius:999px;background:linear-gradient(90deg,#69d2dc81,#cafff5,#69d2dc81);box-shadow:0 0 9px #40afc788;will-change:transform,opacity}
+body[data-mode="run"] #board .fx-run-drop{z-index:6;display:block;background:none!important;border:0;box-shadow:none;will-change:transform}
+body[data-mode="run"] #board .fx-run-drop::before{content:"";position:absolute;inset:5%;border-radius:14% 64% 64% 64%;transform:rotate(45deg);background:radial-gradient(ellipse at 28% 23%,#e4fff9 0 7%,#83e4f0 12%,#279bb7 43%,#12627c 79%);border:1px solid #b7f6f4;box-shadow:0 3px 6px #0e668c80,inset 0 -2px #16557780}
+body[data-mode="run"] #board .fx-run-drop::after{content:"";position:absolute;width:28%;height:12%;left:19%;top:34%;border-radius:50%;background:#fff9;transform:rotate(-42deg)}
